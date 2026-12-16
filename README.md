@@ -95,7 +95,7 @@ Run the full Python collection only after checking that every discovered test is
 pytest -v
 ```
 
-The Selenium fixture in `selenium-python/conftest.py` uses headless mode by default. Set `HEADLESS=false` to display the browser. Chrome and a compatible driver must be available locally.
+Python and Java Selenium tests always run headless, so test runs do not open visible browser windows or tabs. Both use Chrome; on Windows, Selenium Manager detects the installed Google Chrome and resolves a compatible driver. Set `CHROME_BIN` only when Chrome or Chromium is installed in a non-standard location (the Docker image uses Chromium).
 
 The Java example can be run separately:
 
