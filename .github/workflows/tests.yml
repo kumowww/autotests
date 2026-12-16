@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run configured API tests
+        run: >-
+          python -m pytest
+          api_testing_framework/tests/test_users.py
+          api_testing_framework/tests/test_comments.py
+          -v
+
+  selenium-python-tests:
+    name: Python Selenium tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run browser tests
+        run: python -m pytest selenium-python/tests -v
