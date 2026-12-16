@@ -1,23 +1,33 @@
 # autotests
 
-[![Python tests](https://github.com/kumowww/autotests/actions/workflows/tests.yml/badge.svg)](https://github.com/kumowww/autotests/actions/workflows/tests.yml)
+[![CI](https://github.com/kumowww/autotests/actions/workflows/tests.yml/badge.svg)](https://github.com/kumowww/autotests/actions/workflows/tests.yml)
 
 Examples and starter templates for UI and API automation with Python, Selenium, pytest, Java, Maven, and Postman. The repository currently demonstrates test structure and reusable helpers; it is not a universal test suite that can validate an arbitrary website without adapting URLs, selectors, credentials, endpoints, and expected results.
 
-## Repository contents
+## Repository map
 
 ```text
-selenium-python/          Python Selenium tests, page objects, browser fixture
-selenium-java/            Java Selenium/JUnit example and Maven configuration
-api_testing_framework/    Python API client, pytest tests, and JSON configuration
-generic/                  Config-driven API test runner and sample local-service config
+selenium-python/
+  pages/                  Page objects and UI element locators
+  tests/                  Selenium + pytest browser scenarios
+  conftest.py             Shared browser fixture
+selenium-java/
+  src/test/java/          Java Selenium/JUnit examples
+  src/test/resources/     Local HTML fixture for browser tests
+  pom.xml                 Maven dependencies and test configuration
+api_testing_framework/
+  tests/                  API scenarios and shared pytest fixtures
+  utils/                  API client and sample payloads
+  config/                 API target and timeout configuration
+generic/                  Config-driven API runner and sample cases
 postman-collection/       Postman collection template
 Dockerfile                Python and Chromium container image
 pytest.ini                Root pytest discovery and import configuration
 requirements.txt          Root Python dependencies
+.github/workflows/        GitHub Actions CI workflows
 ```
 
-The Python UI examples use SauceDemo login page objects in `selenium-python/pages/`. The API framework's client is `api_testing_framework/utils/api_client.py`. The `generic/` runner loads cases from `generic/config.json`; its sample base URL points to a local service at `http://localhost:28852`, which is not included in this repository. The Java test in `selenium-java/src/test/java/tests/ExampleTest.java` is a Google search example, not a configurable product-specific page-object suite. The Postman collection contains a URL placeholder and must be configured before sending requests.
+The Python UI examples use SauceDemo login page objects in `selenium-python/pages/`. The Java Selenium tests use a local HTML fixture, so they do not depend on Google or another external website. The API framework's client is `api_testing_framework/utils/api_client.py`. The `generic/` runner loads cases from `generic/config.json`; its sample base URL points to a local service at `http://localhost:28852`, which is not included in this repository. The Postman collection contains a URL placeholder and must be configured before sending requests.
 
 ## Prerequisites
 
@@ -85,7 +95,7 @@ Run the full Python collection only after checking that every discovered test is
 pytest -v
 ```
 
-The Selenium fixture in `selenium-python/conftest.py` uses headless mode by default. Set `HEADLESS=false` to display the browser. Chrome and a compatible driver must be available locally.
+Python and Java Selenium tests always run headless, so test runs do not open visible browser windows or tabs. Both use Chrome; on Windows, Selenium Manager detects the installed Google Chrome and resolves a compatible driver. Set `CHROME_BIN` only when Chrome or Chromium is installed in a non-standard location (the Docker image uses Chromium).
 
 The Java example can be run separately:
 
@@ -107,7 +117,21 @@ Configure and validate the tests against your target before using the full-suite
 
 ## GitHub Actions
 
-A CI badge is shown above, but this repository currently has no workflow file under `.github/workflows/`. The badge will not report a passing workflow until a workflow is added and enabled.
+The `CI` workflow runs on pushes, pull requests, and manual dispatch. It has separate jobs for:
+
+- API tests: JSONPlaceholder integration scenarios plus the mocked bearer-token check.
+- Python Selenium UI tests against SauceDemo using headless Chrome.
+- Java Selenium tests against the local HTML fixture using headless Chrome.
+
+The API client authentication test uses a mocked HTTP response, so it runs without a separate auth service. The `generic/` runner needs a separate local API service and remains a manual example. Configure that target before running it.
+
+To run the same CI checks locally:
+
+```bash
+pytest api_testing_framework/tests -v
+pytest selenium-python/tests -v
+mvn -f selenium-java/pom.xml test
+```
 
 ## Postman
 

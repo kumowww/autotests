@@ -1,19 +1,21 @@
-import pytest
+import requests
 
-def test_auth_protected_endpoint_requires_token(client):
-    # This API doesn't enforce token on public endpoints; check unknown routes handling
-    r = client.get('unknown/endpoint')
-    # Accept either 404 or 401 depending on API; ensure we handle unauthorized/unknown gracefully
-    assert r.status_code in (401, 404)
+from api_testing_framework.utils.api_client import ApiClient
 
-def test_login_emulation(client):
-    # Reqres provides a login endpoint for testing
-    payload = {"email": "eve.holt@reqres.in", "password": "cityslicka"}
-    r = client.post('login', json=payload)
-    assert r.status_code == 200
-    body = r.json()
-    assert 'token' in body
-def test_unknown_endpoint_returns_not_found(client):
-    response = client.get("not-a-real-endpoint")
 
-    assert response.status_code == 404
+def test_api_client_sends_bearer_token(monkeypatch):
+    sent_headers = {}
+
+    def fake_send(request, **kwargs):
+        sent_headers.update(request.headers)
+        response = requests.Response()
+        response.status_code = 200
+        response.url = request.url
+        return response
+
+    with ApiClient(base_url="https://example.test", token="test-token") as client:
+        monkeypatch.setattr(client.session, "send", fake_send)
+        response = client.get("users/1")
+
+    assert response.status_code == 200
+    assert sent_headers["Authorization"] == "Bearer test-token"
