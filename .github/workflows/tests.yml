@@ -25,11 +25,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Run configured API tests
-        run: >-
-          python -m pytest
-          api_testing_framework/tests/test_users.py
-          api_testing_framework/tests/test_comments.py
-          -v
+        run: python -m pytest api_testing_framework/tests -v
 
   selenium-python-tests:
     name: Python Selenium tests
@@ -50,3 +46,22 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Run browser tests
         run: python -m pytest selenium-python/tests -v
+
+  selenium-java-tests:
+    name: Java Selenium tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: selenium-java/pom.xml
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Run Java browser tests
+        run: mvn -f selenium-java/pom.xml test

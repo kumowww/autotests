@@ -13,6 +13,7 @@ selenium-python/
   conftest.py             Shared browser fixture
 selenium-java/
   src/test/java/          Java Selenium/JUnit examples
+  src/test/resources/     Local HTML fixture for browser tests
   pom.xml                 Maven dependencies and test configuration
 api_testing_framework/
   tests/                  API scenarios and shared pytest fixtures
@@ -26,7 +27,7 @@ requirements.txt          Root Python dependencies
 .github/workflows/        GitHub Actions CI workflows
 ```
 
-The Python UI examples use SauceDemo login page objects in `selenium-python/pages/`. The API framework's client is `api_testing_framework/utils/api_client.py`. The `generic/` runner loads cases from `generic/config.json`; its sample base URL points to a local service at `http://localhost:28852`, which is not included in this repository. The Java test in `selenium-java/src/test/java/tests/ExampleTest.java` is a Google search example, not a configurable product-specific page-object suite. The Postman collection contains a URL placeholder and must be configured before sending requests.
+The Python UI examples use SauceDemo login page objects in `selenium-python/pages/`. The Java Selenium tests use a local HTML fixture, so they do not depend on Google or another external website. The API framework's client is `api_testing_framework/utils/api_client.py`. The `generic/` runner loads cases from `generic/config.json`; its sample base URL points to a local service at `http://localhost:28852`, which is not included in this repository. The Postman collection contains a URL placeholder and must be configured before sending requests.
 
 ## Prerequisites
 
@@ -118,16 +119,18 @@ Configure and validate the tests against your target before using the full-suite
 
 The `CI` workflow runs on pushes, pull requests, and manual dispatch. It has separate jobs for:
 
-- API integration tests that match the checked-in JSONPlaceholder configuration (`test_users.py` and `test_comments.py`).
+- API tests: JSONPlaceholder integration scenarios plus the mocked bearer-token check.
 - Python Selenium UI tests against SauceDemo using headless Chrome.
+- Java Selenium tests against the local HTML fixture using headless Chrome.
 
-The `test_auth.py` examples target a different API contract than the configured JSONPlaceholder base URL, so they are not included in CI. The `generic/` runner needs a separate local API service, and the Java example needs adaptation to a stable test page; both remain manual examples. Configure those targets before running them.
+The API client authentication test uses a mocked HTTP response, so it runs without a separate auth service. The `generic/` runner needs a separate local API service and remains a manual example. Configure that target before running it.
 
 To run the same CI checks locally:
 
 ```bash
-pytest api_testing_framework/tests/test_users.py api_testing_framework/tests/test_comments.py -v
+pytest api_testing_framework/tests -v
 pytest selenium-python/tests -v
+mvn -f selenium-java/pom.xml test
 ```
 
 ## Postman

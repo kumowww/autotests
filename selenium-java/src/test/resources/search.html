@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Autotest Search</title>
+</head>
+<body>
+  <form id="search-form">
+    <label>
+      Search
+      <input name="q">
+    </label>
+    <button type="submit">Search</button>
+  </form>
+  <p class="search-result" hidden></p>
+  <script>
+    document.getElementById("search-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const result = document.querySelector(".search-result");
+      result.textContent = `Results for: ${new FormData(event.currentTarget).get("q")}`;
+      result.hidden = false;
+    });
+  </script>
+</body>
+</html>

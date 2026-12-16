@@ -5,7 +5,7 @@ import pytest
 from selenium import webdriver
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def driver():
     options = webdriver.ChromeOptions()
     if os.getenv("HEADLESS", "true").lower() in ("true", "1", "yes"):
